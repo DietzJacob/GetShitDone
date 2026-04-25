@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GSD">
+<meta name="theme-color" content="#1a1a1a">
+<title>GET SHIT DONE™</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{height:100%}
+  body{
+    min-height:100%;font-family:'IBM Plex Mono','Courier New',monospace;color:#f5e6c8;
+    overflow-x:hidden;padding-bottom:env(safe-area-inset-bottom,0px);
+    transition:background 0.6s ease,color 0.4s ease;
+    background:linear-gradient(175deg,#1a1a1a 0%,#2a2218 35%,#1a1a1a 100%);
+  }
+  body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");opacity:0.5}
+  body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;background-image:repeating-linear-gradient(0deg,transparent,transparent 120px,rgba(255,255,255,0.012) 120px,rgba(255,255,255,0.012) 121px),repeating-linear-gradient(90deg,transparent,transparent 200px,rgba(255,255,255,0.008) 200px,rgba(255,255,255,0.008) 201px)}
+  .header{padding:36px 20px 4px;text-align:center;position:relative;z-index:10}
+  .header h1{font-family:'Oswald','Impact',sans-serif;font-weight:900;font-size:clamp(32px,7.5vw,50px);line-height:0.9;text-transform:uppercase;letter-spacing:-1px;color:#f5e6c8;text-shadow:3px 3px 0 rgba(0,0,0,0.4)}
+  .ac{color:#FF6B35;text-shadow:2px 2px 0 rgba(0,0,0,0.5),0 0 25px rgba(255,107,53,0.15)}
+  .tm{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:400;color:#00bfff;vertical-align:super;letter-spacing:2px;text-shadow:0 0 10px rgba(0,191,255,0.3)}
+  .tagline{font-size:9px;color:rgba(245,230,200,0.12);letter-spacing:4px;text-transform:uppercase;margin-top:5px}
+
+  /* ═══ SYNC INDICATOR ═══ */
+  .sync-indicator{font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:2px;margin-top:6px;opacity:0.4;transition:all 0.3s;color:#3EB489}
+  .sync-indicator[data-status="saving"]{color:#FF9F1C;opacity:0.9}
+  .sync-indicator[data-status="syncing"]{color:#00E5FF;opacity:0.8}
+  .sync-indicator[data-status="error"]{color:#FF6B6B;opacity:1}
+  .sync-indicator[data-status="offline"]{color:#FF9F1C;opacity:0.8}
+
+  /* ═══ LOGIN SCREEN ═══ */
+  .login-screen{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(175deg,#1a1a1a 0%,#2a2218 35%,#1a1a1a 100%)}
+  .login-box{max-width:380px;width:100%;text-align:center;position:relative;z-index:11}
+  .login-box h1{font-family:'Oswald',sans-serif;font-weight:900;font-size:clamp(28px,6vw,40px);line-height:0.9;text-transform:uppercase;letter-spacing:-1px;color:#f5e6c8;text-shadow:3px 3px 0 rgba(0,0,0,0.4);margin-bottom:8px}
+  .login-tagline{font-size:9px;color:rgba(245,230,200,0.3);letter-spacing:4px;text-transform:uppercase;margin-bottom:24px}
+  .login-form{display:flex;flex-direction:column;gap:10px;width:100%}
+  .login-form input{background:rgba(0,0,0,0.25);border:1.5px solid rgba(255,255,255,0.1);border-radius:5px;padding:12px 14px;font-family:'IBM Plex Mono',monospace;font-size:14px;color:#f5e6c8;outline:none;transition:all 0.2s;letter-spacing:0.3px}
+  .login-form input:focus{border-color:rgba(255,107,53,0.5);background:rgba(0,0,0,0.35)}
+  .login-form input::placeholder{opacity:0.35;font-style:italic}
+  .login-btn{background:#FF6B35;border:none;border-radius:5px;padding:12px 14px;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:700;color:#1a1a1a;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all 0.15s;margin-top:4px}
+  .login-btn:hover{background:#ff8555;box-shadow:0 0 16px rgba(255,107,53,0.3)}
+  .login-btn:disabled{opacity:0.5;cursor:default}
+  .login-err{font-size:11px;color:#FF6B6B;letter-spacing:1px;min-height:16px;margin-top:6px}
+  .login-config{margin-top:20px;font-size:10px;color:#FF9F1C;letter-spacing:1px;line-height:1.5;padding:10px;border:1px dashed rgba(255,159,28,0.3);border-radius:4px;display:none}
+  .login-config.show{display:block}
+
+  /* ═══ TOP BAR ═══ */
+  .top-bar{display:flex;justify-content:center;gap:6px;padding:14px 16px 4px;position:relative;z-index:10;flex-wrap:wrap;align-items:center}
+  .tb{border-radius:4px;padding:6px 13px;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:4px;border:1px solid;line-height:1}
+  .tb-add{background:rgba(255,107,53,0.1);border-color:rgba(255,107,53,0.3);color:#FF6B35;border-style:dashed}.tb-add:hover{background:rgba(255,107,53,0.18)}.tb-add:disabled{opacity:0.25;cursor:default}
+  .tb-save{background:rgba(0,229,255,0.06);border-color:rgba(0,229,255,0.18);color:#00E5FF}.tb-save:hover{background:rgba(0,229,255,0.12)}
+  .tb-load{background:rgba(191,90,242,0.06);border-color:rgba(191,90,242,0.18);color:#BF5AF2}.tb-load:hover{background:rgba(191,90,242,0.12)}
+  .tb-bg{background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.12);color:#f5e6c8;opacity:0.5}.tb-bg:hover{opacity:0.8}
+  .tb-logout{background:rgba(255,107,107,0.06);border-color:rgba(255,107,107,0.2);color:#FF6B6B;opacity:0.6}.tb-logout:hover{opacity:1;background:rgba(255,107,107,0.12)}
+  #fileIn{display:none}
+
+  /* BG picker */
+  .bg-picker{display:none;justify-content:center;gap:7px;padding:8px 20px 2px;position:relative;z-index:10;flex-wrap:wrap;align-items:center}
+  .bg-picker.open{display:flex}
+  .bg-dot{width:28px;height:28px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all 0.2s;position:relative}
+  .bg-dot:hover{transform:scale(1.15)}
+  .bg-dot.on{border-color:rgba(255,255,255,0.8);box-shadow:0 0 12px rgba(255,255,255,0.2)}
+
+  .toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);background:#1a1a1a;border:1px solid rgba(0,229,255,0.4);border-radius:6px;padding:10px 24px;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;color:#00E5FF;letter-spacing:2px;text-transform:uppercase;z-index:9999;transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);box-shadow:0 4px 20px rgba(0,229,255,0.15);pointer-events:none}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+
+  .swipe-hint{display:none;text-align:center;padding:5px 20px 0;position:relative;z-index:10}
+  .swipe-hint[data-m="true"]{display:block}
+  .swipe-dots{display:flex;gap:6px;justify-content:center}
+  .sdot{width:7px;height:7px;border-radius:50%;background:rgba(245,230,200,0.12);transition:all 0.3s}
+  .sdot.on{background:#FF6B35;box-shadow:0 0 8px rgba(255,107,53,0.4)}
+  .slbl{font-size:9px;color:rgba(245,230,200,0.25);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px}
+
+  .grid{display:grid;gap:16px;padding:10px 16px 30px;position:relative;z-index:10;max-width:1200px;margin:0 auto;transition:all 0.3s}
+  .grid[data-count="1"]{grid-template-columns:1fr;max-width:560px}
+  .grid[data-count="2"]{grid-template-columns:repeat(2,1fr);max-width:920px}
+  .grid[data-count="3"]{grid-template-columns:repeat(3,1fr);max-width:1200px}
+  @media(max-width:700px){
+    .grid[data-count="2"],.grid[data-count="3"]{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;gap:14px;padding:10px 16px 18px;max-width:100%;scrollbar-width:none}
+    .grid[data-count="2"]::-webkit-scrollbar,.grid[data-count="3"]::-webkit-scrollbar{display:none}
+    .grid[data-count="2"] .card,.grid[data-count="3"] .card{min-width:calc(100vw - 40px);max-width:calc(100vw - 40px);scroll-snap-align:center;flex-shrink:0}
+  }
+  .card{border-radius:10px;padding:16px;position:relative;animation:cardIn 0.35s ease-out both;transition:all 0.25s;border:1px solid rgba(245,230,200,0.06)}
+  .card.nc{background:rgba(255,255,255,0.03)}.card.nc:hover{background:rgba(255,255,255,0.045)}
+  .card.drop-over{box-shadow:0 0 0 2px rgba(255,107,53,0.6),0 0 30px rgba(255,107,53,0.15)!important}
+  @keyframes cardIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  .lh{display:flex;align-items:center;gap:5px;margin-bottom:5px}
+  .ln{flex:1;background:transparent;border:none;font-family:'Oswald',sans-serif;font-weight:700;font-size:16px;color:inherit;letter-spacing:1px;text-transform:uppercase;outline:none;padding:2px 0;border-bottom:2px solid transparent;transition:border-color 0.2s;min-width:0}
+  .ln:focus{border-bottom-color:rgba(255,255,255,0.3)}.ln::placeholder{color:rgba(255,255,255,0.3)}
+  .lc{font-size:8px;opacity:0.45;letter-spacing:1px;white-space:nowrap}
+  .bi{background:transparent;border:none;cursor:pointer;padding:3px;opacity:0.18;transition:opacity 0.2s;line-height:0;flex-shrink:0}.bi:hover{opacity:0.55}
+  .bprint{background:transparent;border:1px solid rgba(255,255,255,0.08);border-radius:3px;padding:2px 6px;cursor:pointer;opacity:0.2;transition:all 0.2s;line-height:0;flex-shrink:0}.bprint:hover{opacity:0.5;border-color:rgba(255,255,255,0.2)}
+  .csec{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.06)}
+  .ctrow{display:flex;align-items:center;gap:5px}
+  .ctbtn{background:transparent;border:1px solid rgba(255,255,255,0.1);border-radius:3px;padding:2px 8px;font-family:'IBM Plex Mono',monospace;font-size:8px;color:inherit;opacity:0.4;letter-spacing:1px;cursor:pointer;transition:all 0.2s;text-transform:uppercase;display:flex;align-items:center;gap:4px}.ctbtn:hover{opacity:0.7}
+  .cpan{overflow:hidden;max-height:0;transition:max-height 0.3s ease}.cpan.open{max-height:200px}
+  .clab{font-size:7px;opacity:0.35;letter-spacing:1.5px;text-transform:uppercase;margin:7px 0 4px}
+  .crow{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+  .cd{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2.5px solid transparent;transition:all 0.15s;position:relative;flex-shrink:0}
+  .cd:hover{transform:scale(1.15)}.cd.on{border-color:rgba(255,255,255,0.85);box-shadow:0 0 8px rgba(255,255,255,0.2)}
+  .cd.sm{width:14px;height:14px;border-width:2px}
+  .cdn{background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center}
+  .cdn::after{content:'';width:10px;height:1.5px;background:rgba(255,255,255,0.3);transform:rotate(-45deg);position:absolute}.cdn.sm::after{width:7px}
+  .irow{display:flex;gap:0;margin-bottom:8px}
+  .tinp{flex:1;background:rgba(0,0,0,0.15);border:1.5px solid rgba(255,255,255,0.08);border-right:none;border-radius:4px 0 0 4px;padding:9px 11px;font-family:'IBM Plex Mono',monospace;font-size:13px;color:inherit;outline:none;transition:all 0.2s;letter-spacing:0.3px}
+  .tinp:focus{border-color:rgba(255,255,255,0.2);background:rgba(0,0,0,0.2)}.tinp::placeholder{opacity:0.3;font-style:italic}
+  .badd{background:rgba(255,255,255,0.2);border:none;border-radius:0 4px 4px 0;padding:9px 13px;cursor:pointer;transition:all 0.15s;line-height:0}.badd:active{transform:scale(0.95)}
+  .frow{display:flex;gap:2px;margin-bottom:6px}
+  .bf{background:transparent;border:1px solid transparent;border-radius:3px;padding:2px 7px;font-family:'IBM Plex Mono',monospace;font-size:8px;font-weight:600;color:inherit;opacity:0.3;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all 0.2s}
+  .bf.on{opacity:0.75;background:rgba(0,0,0,0.15);border-color:rgba(255,255,255,0.12)}
+  .bclr{margin-left:auto;background:transparent;border:1px solid rgba(255,255,255,0.08);border-radius:3px;padding:2px 7px;font-family:'IBM Plex Mono',monospace;font-size:8px;font-weight:600;color:inherit;opacity:0.2;letter-spacing:1px;cursor:pointer}.bclr:hover{opacity:0.45}
+  .dz{height:0;transition:height 0.2s,background 0.2s;border-radius:3px;margin:0 2px}.dz.active{height:5px;background:rgba(255,107,53,0.3)}
+  .drop-target{min-height:36px;border:2px dashed transparent;border-radius:6px;transition:all 0.2s}.drop-target.active{border-color:rgba(255,107,53,0.35);background:rgba(255,107,53,0.04)}
+  .ti{display:flex;align-items:center;gap:7px;padding:8px 9px;border-radius:5px;margin-bottom:3px;transition:all 0.3s cubic-bezier(0.4,0,0.2,1);animation:tiIn 0.2s ease-out both;position:relative;overflow:hidden}
+  .ti.nc{background:rgba(0,0,0,0.1)}.ti.done{opacity:0.45}.ti.completing{transform:scale(0.97)}.ti.deleting{opacity:0;transform:translateX(40px)}.ti.dragging{opacity:0.3;transform:scale(0.95)}
+  .ti.sprint-done{animation:sprintPulse 1s ease-in-out infinite}
+  @keyframes tiIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes sprintPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,107,53,0)}50%{box-shadow:0 0 24px 6px rgba(255,107,53,0.5)}}
+  .grip{display:flex;flex-direction:column;gap:1.5px;padding:2px 2px;opacity:0.18;flex-shrink:0;cursor:grab;touch-action:none}.grip:active{cursor:grabbing}.grip span{display:block;width:9px;height:1.5px;background:currentColor;border-radius:1px}
+  .cb{width:17px;height:17px;min-width:17px;border-radius:3px;border:2px solid rgba(255,255,255,0.25);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:all 0.25s;flex-shrink:0}
+  .ti.done .cb{border-color:rgba(255,255,255,0.5);background:rgba(255,255,255,0.15)}
+  .tt{flex:1;font-size:12.5px;line-height:1.35;letter-spacing:0.2px;color:inherit;transition:all 0.3s;word-break:break-word;min-width:0}
+  .ti.done .tt{text-decoration:line-through;text-decoration-color:rgba(255,255,255,0.35)}
+  .tt-edit{flex:1;font-size:12.5px;line-height:1.35;font-family:'IBM Plex Mono',monospace;color:inherit;background:rgba(0,0,0,0.2);border:1px solid rgba(255,255,255,0.2);border-radius:3px;padding:3px 6px;outline:none;min-width:0;letter-spacing:0.2px}
+  .reorder{display:flex;flex-direction:column;gap:2px;flex-shrink:0;opacity:0.7;transition:opacity 0.2s}.reorder:hover{opacity:1}
+  .rbtn{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:3px;cursor:pointer;padding:3px 5px;line-height:0;color:inherit;transition:all 0.15s}.rbtn:hover{background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.28)}.rbtn:active{transform:scale(0.92)}.rbtn:disabled{opacity:0.2;cursor:default;background:transparent;border-color:rgba(255,255,255,0.06)}
+
+  /* ═══ SPRINT TIMER ═══ */
+  .sprint-btn{background:rgba(255,107,53,0.08);border:1.5px solid rgba(255,107,53,0.25);border-radius:4px;padding:3px 7px;cursor:pointer;transition:all 0.2s;line-height:0;flex-shrink:0;opacity:0.7;display:flex;align-items:center;gap:4px;color:#FF6B35}
+  .sprint-btn:hover{opacity:1;border-color:rgba(255,107,53,0.5);background:rgba(255,107,53,0.15)}
+  .sprint-btn.running{opacity:1;border-color:#FF6B35;background:rgba(255,107,53,0.2);animation:timerGlow 2s ease-in-out infinite}
+  @keyframes timerGlow{0%,100%{box-shadow:0 0 4px rgba(255,107,53,0.2)}50%{box-shadow:0 0 12px rgba(255,107,53,0.5)}}
+  .sprint-btn.done-btn{opacity:1;border-color:#ADFF2F;background:rgba(173,255,47,0.2);color:#ADFF2F;animation:doneGlow 0.8s ease-in-out infinite}
+  @keyframes doneGlow{0%,100%{box-shadow:0 0 6px rgba(173,255,47,0.3)}50%{box-shadow:0 0 18px rgba(173,255,47,0.6)}}
+  .sprint-btn .countdown{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;letter-spacing:0.5px}
+  .sprint-panel{overflow:hidden;max-height:0;transition:max-height 0.3s ease;margin-top:0}
+  .sprint-panel.open{max-height:80px;margin-top:6px}
+  .sprint-inner{display:flex;align-items:center;gap:6px;padding:8px 10px;background:rgba(0,0,0,0.2);border-radius:5px;border:1.5px solid rgba(255,107,53,0.2)}
+  .sprint-time{display:flex;align-items:center;gap:2px}
+  .sprint-inp{width:34px;background:rgba(0,0,0,0.3);border:1.5px solid rgba(255,107,53,0.25);border-radius:3px;padding:5px 2px;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:700;color:#FF6B35;text-align:center;outline:none}
+  .sprint-inp:focus{border-color:#FF6B35;box-shadow:0 0 8px rgba(255,107,53,0.2)}
+  .sprint-sep{font-size:14px;color:#FF6B35;opacity:0.5;font-weight:700}
+  .sprint-label{font-size:7px;opacity:0.4;letter-spacing:1px;text-transform:uppercase;text-align:center;color:#FF6B35}
+  .sprint-go{background:#FF6B35;border:none;border-radius:4px;padding:6px 14px;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:700;color:#1a1a1a;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.15s;margin-left:auto}
+  .sprint-go:hover{background:#ff8555;box-shadow:0 0 12px rgba(255,107,53,0.3)}.sprint-go:active{transform:scale(0.95)}
+  .sprint-running-display{display:flex;align-items:center;gap:8px;padding:8px 12px;background:rgba(255,107,53,0.1);border-radius:5px;border:1.5px solid rgba(255,107,53,0.35)}
+  .sprint-running-time{font-family:'IBM Plex Mono',monospace;font-size:18px;font-weight:700;letter-spacing:2px;color:#FF6B35;text-shadow:0 0 10px rgba(255,107,53,0.3)}
+  .sprint-progress{flex:1;height:4px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden}
+  .sprint-progress-bar{height:100%;background:linear-gradient(90deg,#FF6B35,#FF9F1C);border-radius:2px;transition:width 1s linear;box-shadow:0 0 6px rgba(255,107,53,0.4)}
+  .sprint-stop{background:transparent;border:1.5px solid rgba(255,107,53,0.5);border-radius:4px;padding:5px 12px;font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:700;color:#FF6B35;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.15s}
+  .sprint-stop:hover{background:rgba(255,107,53,0.15)}
+  .ti-actions{display:flex;align-items:center;gap:3px;flex-shrink:0}
+  .bx{background:transparent;border:none;cursor:pointer;padding:2px;opacity:0.12;transition:opacity 0.2s;line-height:0;flex-shrink:0}.bx:hover{opacity:0.5}
+  .bedit{background:transparent;border:none;cursor:pointer;padding:2px;opacity:0.15;transition:opacity 0.2s;line-height:0;flex-shrink:0}.bedit:hover{opacity:0.5}
+  .flash{position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent);animation:fl 0.45s ease-out forwards;pointer-events:none}
+  @keyframes fl{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+  .empty{text-align:center;padding:22px 10px}
+  .empty-icon{font-size:26px;margin-bottom:5px;filter:grayscale(0.3)}
+  .empty-text{font-family:'Oswald',sans-serif;font-size:12px;opacity:0.35;text-transform:uppercase;letter-spacing:2px}
+  .empty-sub{font-size:8px;opacity:0.2;letter-spacing:2px;margin-top:2px}
+  .footer{text-align:center;padding:8px 20px 22px;position:relative;z-index:10}
+  .footer p{font-size:7px;color:rgba(245,230,200,0.1);letter-spacing:3px;text-transform:uppercase}
+  .spray{position:fixed;border-radius:50%;filter:blur(60px);pointer-events:none;z-index:0;transition:background 0.6s}
+  .sp1{width:250px;height:250px;top:-100px;right:-40px;background:radial-gradient(circle,rgba(255,107,53,0.04) 0%,transparent 70%)}
+  .sp2{width:200px;height:200px;bottom:-70px;left:-50px;background:radial-gradient(circle,rgba(0,191,255,0.03) 0%,transparent 70%)}
+  ::-webkit-scrollbar{width:3px;height:0}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(255,107,53,0.1);border-radius:2px}
+  @media print{
+    body{background:#fff!important;color:#222!important}
+    body::before,body::after,.spray,.header,.top-bar,.swipe-hint,.footer,.toast,.bg-picker,
+    .csec,.irow,.frow,.grip,.bx,.bedit,.bi,.bprint,.sprint-btn,.reorder,.bclr,.tb,
+    .dz,.cb,.ti-actions,.sync-indicator{display:none!important}
+    .grid{display:block!important;max-width:100%!important;padding:0!important}
+    .card{break-inside:avoid;border:2px solid #ddd!important;border-radius:8px!important;background:#fff!important;padding:16px!important;margin-bottom:16px!important;box-shadow:none!important}
+    .ln{color:#222!important;font-size:20px!important;border:none!important}.lc{color:#888!important;font-size:10px!important}
+    .ti{background:#f8f8f8!important;border:1px solid #eee!important;border-radius:4px!important;padding:8px 10px!important;border-left:3px solid #ddd!important}
+    .ti.done{opacity:0.5!important}.tt{color:#222!important;font-size:12px!important}.ti.done .tt{color:#999!important}
+    .sprint-panel,.sprint-btn{display:none!important}
+    .sprint-running-display{border:1px solid #FF6B35!important;background:#fff8f5!important;padding:4px 8px!important}
+    .sprint-running-time{color:#FF6B35!important;font-size:11px!important}
+    .empty{display:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="spray sp1"></div><div class="spray sp2"></div>
+<div class="toast" id="toast"></div>
+
+<!-- ═══ LOGIN SCREEN ═══ -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <h1>GET SHIT <span class="ac">DONE</span><span class="tm">™</span></h1>
+    <div class="login-tagline">LOG IND FOR AT FORTSÆTTE</div>
+    <form class="login-form" id="loginForm">
+      <input type="email" id="loginEmail" placeholder="email" autocomplete="username" required>
+      <input type="password" id="loginPassword" placeholder="password" autocomplete="current-password" required>
+      <button type="submit" class="login-btn" id="loginBtn">LOGIN</button>
+      <div class="login-err" id="loginErr"></div>
+    </form>
+    <div class="login-config" id="loginConfig"></div>
+  </div>
+</div>
+
+<!-- ═══ APP ═══ -->
+<div id="app" style="display:none">
+  <div class="header">
+    <h1>GET SHIT <span class="ac">DONE</span><span class="tm">™</span></h1>
+    <div class="tagline">VENICE BCH × KREUZBERG</div>
+    <div class="sync-indicator" id="syncIndicator" data-status="syncing">○ SYNCING</div>
+  </div>
+  <div class="top-bar">
+    <button class="tb tb-add" id="ab" onclick="addList()">+ NY LISTE</button>
+    <button class="tb tb-save" onclick="exportData()">↓ EXPORT</button>
+    <button class="tb tb-load" onclick="document.getElementById('fileIn').click()">↑ IMPORT</button>
+    <button class="tb tb-bg" onclick="togBgPicker()">🎨 BAGGRUND</button>
+    <button class="tb tb-logout" onclick="doLogout()">↗ LOGOUT</button>
+    <input type="file" id="fileIn" accept=".json" onchange="importData(event)">
+  </div>
+  <div class="bg-picker" id="bgPicker"></div>
+  <div class="swipe-hint" id="sh" data-m="false"><div class="slbl">SWIPE ←→</div><div class="swipe-dots" id="sd"></div></div>
+  <div class="grid" id="gr" data-count="0"></div>
+  <div class="footer"><p>BUILT ON CONCRETE & SALTWATER</p></div>
+</div>
+
+<script type="module">
+// ═══════════════════════════════════════════════════════════════
+//  FIREBASE CONFIG — UDFYLD HER (se firebase-setup.md)
+// ═══════════════════════════════════════════════════════════════
+const firebaseConfig = {
+  apiKey: "AIzaSyDrWxc8vbK2YBrI4UtZg4-CarcklcG7JOg",
+  authDomain: "get-shit-done-eb673.firebaseapp.com",
+  projectId: "get-shit-done-eb673",
+  storageBucket: "get-shit-done-eb673.firebasestorage.app",
+  messagingSenderId: "199272262420",
+  appId: "1:199272262420:web:5367ab79cfbed7f917b001"
+};
+// ═══════════════════════════════════════════════════════════════
+
+import { initializeApp }
+  from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, browserLocalPersistence }
+  from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+import { getFirestore, doc, setDoc, onSnapshot }
+  from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+
+// ═══ CONST ═══
+const MX = 3;
+const IC = ['🏄‍♂️','🛹','🎧'];
+const ES = ['GO CATCH A WAVE','GRAB YOUR BOARD','PRESS PLAY'];
+const BGS = [
+  {id:'default', label:'Beton',     bg:'linear-gradient(175deg,#1a1a1a 0%,#2a2218 35%,#1a1a1a 100%)', text:'#f5e6c8', sp1:'rgba(255,107,53,0.04)', sp2:'rgba(0,191,255,0.03)'},
+  {id:'midnight',label:'Midnight',  bg:'linear-gradient(175deg,#0a0a1a 0%,#0d1b2a 35%,#0a0a1a 100%)', text:'#c8daf5', sp1:'rgba(0,100,255,0.06)',  sp2:'rgba(0,229,255,0.04)'},
+  {id:'ocean',   label:'Ocean',     bg:'linear-gradient(175deg,#0a1628 0%,#0c2340 35%,#0a1628 100%)', text:'#b8e0f5', sp1:'rgba(0,229,255,0.06)',  sp2:'rgba(62,180,137,0.04)'},
+  {id:'forest',  label:'Forest',    bg:'linear-gradient(175deg,#0f1a0f 0%,#1a2e1a 35%,#0f1a0f 100%)', text:'#c8e6c8', sp1:'rgba(62,180,137,0.06)', sp2:'rgba(173,255,47,0.03)'},
+  {id:'wine',    label:'Wine',      bg:'linear-gradient(175deg,#1a0a0f 0%,#2e1118 35%,#1a0a0f 100%)', text:'#f5c8d4', sp1:'rgba(255,45,149,0.05)', sp2:'rgba(191,90,242,0.04)'},
+  {id:'purple',  label:'UV Night',  bg:'linear-gradient(175deg,#120a1a 0%,#1e0e2e 35%,#120a1a 100%)', text:'#e0c8f5', sp1:'rgba(191,90,242,0.06)', sp2:'rgba(255,45,149,0.04)'},
+  {id:'sunset',  label:'Sunset',    bg:'linear-gradient(175deg,#1a120a 0%,#2e1a0a 35%,#1a120a 100%)', text:'#f5dcc8', sp1:'rgba(255,159,28,0.06)', sp2:'rgba(255,107,107,0.04)'},
+  {id:'ice',     label:'Arctic',    bg:'linear-gradient(175deg,#0e1518 0%,#142028 35%,#0e1518 100%)', text:'#d0e8f0', sp1:'rgba(0,229,255,0.05)',  sp2:'rgba(255,255,255,0.02)'},
+  {id:'neon',    label:'Neon',      bg:'linear-gradient(175deg,#0a0a0a 0%,#111111 35%,#0a0a0a 100%)', text:'#e0e0e0', sp1:'rgba(255,107,53,0.07)', sp2:'rgba(0,229,255,0.06)'},
+  {id:'sand',    label:'Venice',    bg:'linear-gradient(175deg,#1e1b16 0%,#2e2a20 35%,#1e1b16 100%)', text:'#f0e4c8', sp1:'rgba(255,225,53,0.05)', sp2:'rgba(255,159,28,0.04)'},
+];
+const CL = [
+  {id:'coral',  hex:'#FF6B6B', bg:'rgba(255,107,107,0.18)', bgs:'rgba(255,107,107,0.24)', tx:'#ffd4d4'},
+  {id:'lime',   hex:'#ADFF2F', bg:'rgba(173,255,47,0.13)',  bgs:'rgba(173,255,47,0.20)',  tx:'#e2ffc7'},
+  {id:'magenta',hex:'#FF2D95', bg:'rgba(255,45,149,0.18)',  bgs:'rgba(255,45,149,0.24)',  tx:'#ffd0e8'},
+  {id:'sunset', hex:'#FF9F1C', bg:'rgba(255,159,28,0.18)',  bgs:'rgba(255,159,28,0.24)',  tx:'#ffe4b5'},
+  {id:'cyan',   hex:'#00E5FF', bg:'rgba(0,229,255,0.13)',   bgs:'rgba(0,229,255,0.20)',   tx:'#c5f7ff'},
+  {id:'uv',     hex:'#BF5AF2', bg:'rgba(191,90,242,0.18)',  bgs:'rgba(191,90,242,0.24)',  tx:'#e8d0ff'},
+  {id:'acid',   hex:'#FFE135', bg:'rgba(255,225,53,0.13)',  bgs:'rgba(255,225,53,0.20)',  tx:'#fff8cc'},
+  {id:'mint',   hex:'#3EB489', bg:'rgba(62,180,137,0.15)',  bgs:'rgba(62,180,137,0.22)',  tx:'#c8f0e0'},
+];
+const SV = {
+  plus:`<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+  chk:`<svg width="9" height="9" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  x:`<svg width="10" height="10" viewBox="0 0 14 14" fill="none"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+  tr:`<svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M4 5h8M6 5V4a1 1 0 011-1h2a1 1 0 011 1v1M5 5v7a1 1 0 001 1h4a1 1 0 001-1V5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  pal:`<svg width="10" height="10" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.2"/><circle cx="6" cy="6" r="1.2" fill="#FF6B6B"/><circle cx="10" cy="6" r="1.2" fill="#ADFF2F"/><circle cx="8" cy="10.5" r="1.2" fill="#00E5FF"/></svg>`,
+  edit:`<svg width="10" height="10" viewBox="0 0 16 16" fill="none"><path d="M11 2l3 3-8 8H3v-3l8-8z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  up:`<svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M6 2v8M3 5l3-3 3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  dn:`<svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M6 10V2M3 7l3 3 3-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  timer:`<svg width="11" height="11" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="9" r="5.5" stroke="currentColor" stroke-width="1.4"/><path d="M8 6.5v3l2 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 2h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+  print:`<svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M4 11H2a1 1 0 01-1-1V6a1 1 0 011-1h12a1 1 0 011 1v4a1 1 0 01-1 1h-2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="9" width="8" height="5" rx="0.5" stroke="currentColor" stroke-width="1.2"/><path d="M4 5V2h8v3" stroke="currentColor" stroke-width="1.2"/></svg>`,
+};
+
+// ═══ STATE ═══
+let st = {lists:[], bgTheme:'default'};
+let aS = 0, timers = {}, dragData = null, ghostEl = null;
+let touchDragActive = false, longPressTimer = null, touchStartX = 0, touchStartY = 0;
+let bgPickerOpen = false;
+
+// FIX: Date.now() can collide on fast adds → tack on a per-tick counter
+let idCounter = 0;
+function newId() { return Date.now() * 1000 + (idCounter++ % 1000); }
+
+// ═══ FIREBASE ═══
+let app = null, auth = null, db = null;
+let currentUser = null, unsub = null;
+let saveTimer = null, applyingRemote = false, lastSaveAt = 0;
+
+function isConfigured() {
+  return firebaseConfig.apiKey && firebaseConfig.apiKey !== "DIN_API_KEY_HER";
+}
+
+function setSyncStatus(s, label) {
+  const el = document.getElementById('syncIndicator');
+  if (!el) return;
+  const labels = { syncing:'○ SYNCING', synced:'● SYNCED', saving:'◐ GEMMER', error:'✗ FEJL', offline:'○ OFFLINE' };
+  el.textContent = label || labels[s] || s;
+  el.dataset.status = s;
+}
+
+if (!isConfigured()) {
+  // Show config warning on login screen
+  const cfg = document.getElementById('loginConfig');
+  cfg.classList.add('show');
+  cfg.innerHTML = '⚠️ FIREBASE IKKE KONFIGURERET<br><span style="font-size:9px;opacity:0.7">Åbn index.html i en editor og udfyld firebaseConfig øverst i &lt;script&gt;-blokken. Se firebase-setup.md.</span>';
+  document.getElementById('loginBtn').disabled = true;
+} else {
+  app  = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  db   = getFirestore(app);
+  setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      currentUser = user;
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('app').style.display = '';
+      startListening();
+    } else {
+      currentUser = null;
+      if (unsub) { unsub(); unsub = null; }
+      document.getElementById('loginScreen').style.display = '';
+      document.getElementById('app').style.display = 'none';
+      // Reset state so re-login starts fresh
+      st = {lists:[mkL()], bgTheme:'default'};
+    }
+  });
+}
+
+// Login form
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!isConfigured()) return;
+  const email = document.getElementById('loginEmail').value.trim();
+  const pwd   = document.getElementById('loginPassword').value;
+  const errEl = document.getElementById('loginErr');
+  const btn   = document.getElementById('loginBtn');
+  errEl.textContent = '';
+  btn.disabled = true;
+  btn.textContent = 'LOGGER IND...';
+  try {
+    await signInWithEmailAndPassword(auth, email, pwd);
+  } catch (err) {
+    const msg = (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found')
+      ? 'Forkert email eller password.'
+      : (err.code === 'auth/too-many-requests' ? 'For mange forsøg. Prøv igen senere.' : err.message);
+    errEl.textContent = msg;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'LOGIN';
+  }
+});
+
+async function doLogout() {
+  if (!auth) return;
+  if (!confirm('Log ud?')) return;
+  // Stop any running timers — they'll resume on next login from Firestore state
+  Object.values(timers).forEach(t => { if (t.interval) clearInterval(t.interval); });
+  timers = {};
+  await signOut(auth);
+}
+
+// ═══ FIRESTORE SYNC ═══
+function startListening() {
+  setSyncStatus('syncing');
+  const ref = doc(db, 'gsd', currentUser.uid);
+  unsub = onSnapshot(ref, (snap) => {
+    if (snap.exists()) {
+      // Skip if this snapshot is from our own recent write
+      const data = snap.data();
+      if (Date.now() - lastSaveAt < 800 && data.writerSession === sessionId) {
+        setSyncStatus('synced');
+        return;
+      }
+      applyingRemote = true;
+      // Tear down old timers
+      Object.values(timers).forEach(t => { if (t.interval) clearInterval(t.interval); });
+      timers = {};
+      st = data.state || {lists:[mkL()], bgTheme:'default'};
+      // Defensive defaults
+      if (!st.lists?.length) st.lists = [mkL()];
+      if (!st.bgTheme) st.bgTheme = 'default';
+      st.lists.forEach(l => {
+        l.color     = l.color     || null;
+        l.todoColor = l.todoColor || null;
+        l.colOpen   = l.colOpen   || false;
+        l.todos     = l.todos     || [];
+        l.todos.forEach(t => {
+          t.color = t.color || null;
+          // Migrate legacy format: convert sprintRemaining → sprintEndsAt
+          if (t.sprintRemaining != null && t.sprintTotal && !t.sprintEndsAt) {
+            t.sprintEndsAt = Date.now() + t.sprintRemaining * 1000;
+            delete t.sprintRemaining;
+            delete t.sprintRunning;
+          }
+          if (t.sprintEndsAt && t.sprintTotal) {
+            const expired = Date.now() >= t.sprintEndsAt;
+            const isDone  = t.sprintDone || expired;
+            timers[t.id] = {
+              interval: null,
+              endsAt: t.sprintEndsAt,
+              total: t.sprintTotal,
+              sprintDone: isDone,
+            };
+            if (!isDone) startTimerTick(l.id, t.id);
+            else if (expired && !t.sprintDone) {
+              // Just expired — mark and persist so next save reflects it
+              t.sprintDone = true;
+            }
+          }
+        });
+      });
+      applyingRemote = false;
+      applyBg();
+      render();
+      renderBgPicker();
+      setSyncStatus('synced');
+    } else {
+      // First time on this account → initialize
+      st = {lists:[mkL()], bgTheme:'default'};
+      applyBg();
+      render();
+      renderBgPicker();
+      save();
+    }
+  }, (err) => {
+    console.error('snapshot error', err);
+    setSyncStatus('error');
+    toast('SYNC FEJL — TJEK FORBINDELSE');
+  });
+}
+
+const sessionId = Math.random().toString(36).slice(2);
+
+function save() {
+  // Mirror running-timer state into todos so it survives refresh / sync.
+  // We persist `sprintEndsAt` (absolute timestamp), not a decrementing
+  // counter, so the timer stays correct across sleep / reload / sync.
+  st.lists.forEach(l => l.todos.forEach(t => {
+    const tm = timers[t.id];
+    if (tm) {
+      t.sprintEndsAt = tm.endsAt;
+      t.sprintTotal  = tm.total;
+      t.sprintDone   = tm.sprintDone || false;
+    } else {
+      delete t.sprintEndsAt; delete t.sprintTotal; delete t.sprintDone;
+    }
+    // Always purge legacy fields
+    delete t.sprintRemaining;
+    delete t.sprintRunning;
+  }));
+
+  if (applyingRemote || !currentUser || !db) return;
+
+  setSyncStatus('saving');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      lastSaveAt = Date.now();
+      await setDoc(doc(db, 'gsd', currentUser.uid), {
+        state: st,
+        updatedAt: lastSaveAt,
+        writerSession: sessionId,
+      });
+      setSyncStatus('synced');
+    } catch (err) {
+      console.error('save failed', err);
+      setSyncStatus('error');
+      toast('GEMTE IKKE — TJEK FORBINDELSE');
+    }
+  }, 600);
+}
+
+// ═══ HELPERS ═══
+function mkL() { return {id:newId(), name:'INBOX', filter:'all', color:null, todoColor:null, todos:[], colOpen:false}; }
+function FL(id) { return st.lists.find(l => l.id === id); }
+function gc(cid) { return CL.find(x => x.id === cid) || null; }
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1800); }
+function fmt(s) { const h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sec=s%60; return (h>0?String(h).padStart(2,'0')+':':'')+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0'); }
+
+// ═══ BACKGROUND ═══
+function applyBg() {
+  const theme = BGS.find(b => b.id === st.bgTheme) || BGS[0];
+  document.body.style.background = theme.bg;
+  document.body.style.color = theme.text;
+  document.querySelector('.sp1').style.background = `radial-gradient(circle,${theme.sp1} 0%,transparent 70%)`;
+  document.querySelector('.sp2').style.background = `radial-gradient(circle,${theme.sp2} 0%,transparent 70%)`;
+}
+function setBg(id) { st.bgTheme = id; save(); applyBg(); renderBgPicker(); }
+function togBgPicker() { bgPickerOpen = !bgPickerOpen; renderBgPicker(); }
+function renderBgPicker() {
+  const el = document.getElementById('bgPicker');
+  if (!el) return;
+  el.className = bgPickerOpen ? 'bg-picker open' : 'bg-picker';
+  el.innerHTML = BGS.map(b => `
+    <div style="text-align:center;cursor:pointer" onclick="setBg('${b.id}')">
+      <div class="bg-dot ${st.bgTheme === b.id ? 'on' : ''}" style="background:${b.bg};margin:0 auto"></div>
+      <div style="font-size:7px;opacity:0.35;letter-spacing:1px;margin-top:3px;text-transform:uppercase">${b.label}</div>
+    </div>`).join('');
+}
+
+// ═══ EXPORT / IMPORT ═══
+function exportData() {
+  const blob = new Blob([JSON.stringify(st, null, 2)], {type:'application/json'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = 'get-shit-done-backup.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('FIL GEMT ↓');
+}
+function importData(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = (ev) => {
+    try {
+      const d = JSON.parse(ev.target.result);
+      if (!d.lists || !Array.isArray(d.lists)) { toast('UGYLDIG FIL ✗'); return; }
+      if (!confirm('Importér og overskriv nuværende data?')) return;
+      Object.values(timers).forEach(t => { if (t.interval) clearInterval(t.interval); });
+      timers = {};
+      st = d;
+      if (!st.bgTheme) st.bgTheme = 'default';
+      st.lists.forEach(l => {
+        l.color = l.color || null;
+        l.todoColor = l.todoColor || null;
+        l.colOpen = l.colOpen || false;
+        l.todos.forEach(t => { t.color = t.color || null; });
+      });
+      save(); applyBg(); render();
+      toast('DATA INDLÆST ✓');
+    } catch (err) { toast('FEJL ✗'); }
+  };
+  r.readAsText(file);
+  e.target.value = '';
+}
+function printList(lid) {
+  const cards = document.querySelectorAll('.card');
+  const hidden = [];
+  cards.forEach(c => {
+    if (parseInt(c.dataset.lid) !== lid) { c.style.display = 'none'; hidden.push(c); }
+  });
+  window.print();
+  setTimeout(() => hidden.forEach(c => c.style.display = ''), 100);
+}
+
+// ═══ LIST OPS ═══
+function addList() {
+  if (st.lists.length >= MX) return;
+  st.lists.push({id:newId(), name:'', filter:'all', color:null, todoColor:null, todos:[], colOpen:false});
+  save(); render();
+  setTimeout(() => {
+    const ii = document.querySelectorAll('.ln');
+    if (ii.length) ii[ii.length-1].focus();
+    const g = document.getElementById('gr');
+    if (g.scrollWidth > g.clientWidth) g.scrollTo({left:g.scrollWidth, behavior:'smooth'});
+  }, 60);
+}
+function delList(id) {
+  if (st.lists.length <= 1) return;
+  const l = FL(id);
+  if (!l) return;
+  if (l.todos.length > 0 && !confirm(`Slet listen "${l.name || 'unavngivet'}" med ${l.todos.length} opgaver?`)) return;
+  l.todos.forEach(t => { if (timers[t.id]?.interval) clearInterval(timers[t.id].interval); delete timers[t.id]; });
+  st.lists = st.lists.filter(x => x.id !== id);
+  save(); render();
+}
+function renList(id, n) { const l = FL(id); if (l) { l.name = n; save(); } }
+function setFil(id, f) { const l = FL(id); if (l) { l.filter = f; save(); render(); } }
+function setLC(id, c)  { const l = FL(id); if (l) { l.color     = l.color === c ? null : c; save(); render(); } }
+function togCol(id)    { const l = FL(id); if (l) { l.colOpen = !l.colOpen; save(); render(); } }
+function setTC(id, c)  { const l = FL(id); if (l) { l.todoColor = l.todoColor === c ? null : c; save(); render(); } }
+
+// ═══ TODO OPS ═══
+function addT(lid) {
+  const inp = document.getElementById('inp-' + lid);
+  const txt = inp.value.trim();
+  if (!txt) return;
+  const l = FL(lid);
+  if (!l) return;
+  l.todos.unshift({id:newId(), text:txt, done:false, color:l.todoColor || null});
+  inp.value = '';
+  save(); render();
+  // Re-focus after re-render (input is recreated)
+  setTimeout(() => { const f = document.getElementById('inp-' + lid); if (f) f.focus(); }, 0);
+}
+function togT(lid, tid) {
+  const l = FL(lid); if (!l) return;
+  const t = l.todos.find(x => x.id === tid); if (!t) return;
+  if (!t.done) {
+    const el = document.getElementById('t-' + tid);
+    if (el) {
+      el.classList.add('completing');
+      const f = document.createElement('div'); f.className = 'flash'; el.appendChild(f);
+    }
+    setTimeout(() => {
+      t.done = true;
+      if (timers[tid]?.interval) clearInterval(timers[tid].interval);
+      delete timers[tid];
+      save(); render();
+    }, 400);
+  } else {
+    t.done = false; save(); render();
+  }
+}
+function delT(lid, tid) {
+  const el = document.getElementById('t-' + tid);
+  if (el) el.classList.add('deleting');
+  setTimeout(() => {
+    const l = FL(lid); if (!l) return;
+    l.todos = l.todos.filter(x => x.id !== tid);
+    if (timers[tid]?.interval) clearInterval(timers[tid].interval);
+    delete timers[tid];
+    save(); render();
+  }, 260);
+}
+function clrD(lid) {
+  const l = FL(lid); if (!l) return;
+  const n = l.todos.filter(t => t.done).length;
+  if (n === 0) return;
+  if (!confirm(`Ryd ${n} done-opgave(r)?`)) return;
+  l.todos.filter(t => t.done).forEach(t => {
+    if (timers[t.id]?.interval) clearInterval(timers[t.id].interval);
+    delete timers[t.id];
+  });
+  l.todos = l.todos.filter(t => !t.done);
+  // If we just emptied the "done" filter, fall back to "all"
+  if (l.filter === 'done') l.filter = 'all';
+  save(); render();
+}
+function startEdit(lid, tid) {
+  const l = FL(lid); if (!l) return;
+  const t = l.todos.find(x => x.id === tid); if (!t) return;
+  const span = document.querySelector(`#t-${tid} .tt`);
+  if (!span) return;
+  const inp = document.createElement('input');
+  inp.className = 'tt-edit';
+  inp.value = t.text;
+  span.replaceWith(inp);
+  inp.focus(); inp.select();
+  const finish = () => {
+    const v = inp.value.trim();
+    if (v && v !== t.text) { t.text = v; save(); }
+    render();
+  };
+  inp.addEventListener('blur', finish);
+  inp.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); finish(); }
+    if (e.key === 'Escape') render();
+  });
+}
+function moveUp(lid, tid) {
+  const l = FL(lid); if (!l) return;
+  const i = l.todos.findIndex(t => t.id === tid);
+  if (i > 0) { [l.todos[i-1], l.todos[i]] = [l.todos[i], l.todos[i-1]]; save(); render(); }
+}
+function moveDn(lid, tid) {
+  const l = FL(lid); if (!l) return;
+  const i = l.todos.findIndex(t => t.id === tid);
+  if (i < l.todos.length - 1) { [l.todos[i], l.todos[i+1]] = [l.todos[i+1], l.todos[i]]; save(); render(); }
+}
+
+// ═══ SPRINT ═══
+// Timer model: source of truth is `endsAt` (absolute timestamp in ms).
+// `remaining` is computed from (endsAt - now), so it stays correct even
+// if the device sleeps, the tab is backgrounded, or the page is reloaded.
+function timerRemaining(tm) {
+  if (!tm || !tm.endsAt) return 0;
+  return Math.max(0, Math.ceil((tm.endsAt - Date.now()) / 1000));
+}
+function timerActive(tm) {
+  return !!tm && !tm.sprintDone && tm.endsAt && tm.endsAt > Date.now();
+}
+
+function togSprint(lid, tid) { const el = document.getElementById('sp-' + tid); if (el) el.classList.toggle('open'); }
+
+function startSprint(lid, tid) {
+  const h = parseInt(document.getElementById('sh-' + tid)?.value) || 0;
+  const m = parseInt(document.getElementById('sm-' + tid)?.value) || 0;
+  const s = parseInt(document.getElementById('ss-' + tid)?.value) || 0;
+  const total = h*3600 + m*60 + s;
+  if (total <= 0) return;
+  if (timers[tid]?.interval) clearInterval(timers[tid].interval);
+  timers[tid] = {
+    interval: null,
+    endsAt: Date.now() + total * 1000,
+    total: total,
+    sprintDone: false,
+  };
+  startTimerTick(lid, tid);
+  save(); render();
+}
+
+function startTimerTick(lid, tid) {
+  const tm = timers[tid]; if (!tm) return;
+  // Maybe already expired (page just reloaded after sleep)
+  if (timerRemaining(tm) <= 0) {
+    tm.sprintDone = true;
+    save();
+    return;
+  }
+  tm.interval = setInterval(() => {
+    const r = timerRemaining(tm);
+    if (r <= 0) {
+      tm.sprintDone = true;
+      clearInterval(tm.interval);
+      tm.interval = null;
+      save(); render();
+      if (navigator.vibrate) navigator.vibrate([200,100,200]);
+      toast('SPRINT DONE! 🔥');
+      return;
+    }
+    const disp = document.getElementById('srd-' + tid);
+    if (disp) disp.textContent = fmt(r);
+    const bar = document.getElementById('srb-' + tid);
+    if (bar && tm.total) bar.style.width = ((1 - r / tm.total) * 100) + '%';
+  }, 1000);
+}
+
+function stopSprint(lid, tid) {
+  if (!confirm('Stop sprint?')) return;
+  if (timers[tid]?.interval) clearInterval(timers[tid].interval);
+  delete timers[tid];
+  save(); render();
+}
+
+function resetSprint(lid, tid) {
+  if (timers[tid]?.interval) clearInterval(timers[tid].interval);
+  delete timers[tid];
+  save(); render();
+}
+
+// When the tab becomes visible again (e.g. screen woke up), recompute
+// every running timer. setInterval is paused while the page sleeps,
+// but our `endsAt` model keeps wall-clock truth.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  let dirty = false, anyExpired = false;
+  for (const tid in timers) {
+    const tm = timers[tid];
+    if (!tm.sprintDone && tm.endsAt && Date.now() >= tm.endsAt) {
+      tm.sprintDone = true;
+      if (tm.interval) { clearInterval(tm.interval); tm.interval = null; }
+      dirty = true; anyExpired = true;
+    }
+  }
+  if (dirty) {
+    save(); render();
+    if (anyExpired) toast('SPRINT FÆRDIG MENS DU VAR VÆK 🔥');
+  } else {
+    // Force-refresh the running displays so they catch up immediately
+    render();
+  }
+});
+
+// ═══ DRAG ═══
+function onDS(e, lid, tid) {
+  if (!FL(lid)) return;
+  dragData = {listId:lid, todoId:tid};
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', tid.toString());
+  setTimeout(() => { const el = document.getElementById('t-' + tid); if (el) el.classList.add('dragging'); }, 0);
+}
+function onDE() {
+  document.querySelectorAll('.dragging,.drop-over,.dz.active').forEach(e => e.classList.remove('dragging','drop-over','active'));
+  dragData = null;
+}
+function onCDO(e, lid) {
+  if (!dragData) return;
+  e.preventDefault();
+  document.querySelectorAll('.drop-over').forEach(el => el.classList.remove('drop-over'));
+  if (dragData.listId !== lid) e.currentTarget.classList.add('drop-over');
+}
+function onCDL(e) { e.currentTarget.classList.remove('drop-over'); }
+function onCDP(e, tid) { e.preventDefault(); if (!dragData) return; moveTo(dragData.listId, tid, dragData.todoId); }
+function onDZO(e) { if (!dragData) return; e.preventDefault(); e.currentTarget.classList.add('active'); }
+function onDZL(e) { e.currentTarget.classList.remove('active'); }
+function onDZD(e, tid, before) { e.preventDefault(); if (!dragData) return; moveTo(dragData.listId, tid, dragData.todoId, before); }
+function moveTo(srcId, tgtId, todoId, before) {
+  const src = FL(srcId), tgt = FL(tgtId);
+  if (!src || !tgt) return;
+  const idx = src.todos.findIndex(t => t.id === todoId);
+  if (idx === -1) return;
+  const [todo] = src.todos.splice(idx, 1);
+  if (before) {
+    const ti = tgt.todos.findIndex(t => t.id === before);
+    ti !== -1 ? tgt.todos.splice(ti, 0, todo) : tgt.todos.push(todo);
+  } else {
+    tgt.todos.push(todo);
+  }
+  dragData = null; save(); render();
+}
+
+let tTodo = null, tSrc = null;
+function onTS(e, lid, tid) {
+  const touch = e.touches[0];
+  touchStartX = touch.clientX; touchStartY = touch.clientY;
+  tTodo = tid; tSrc = lid;
+  longPressTimer = setTimeout(() => {
+    touchDragActive = true;
+    const l = FL(lid); if (!l) return;
+    const t = l.todos.find(x => x.id === tid); if (!t) return;
+    dragData = {listId:lid, todoId:tid};
+    const tc = gc(t.color);
+    ghostEl = document.createElement('div');
+    ghostEl.style.cssText = `position:fixed;z-index:10000;pointer-events:none;padding:8px 12px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:12px;box-shadow:0 8px 32px rgba(0,0,0,0.5);transform:rotate(-2deg) scale(1.05);max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:2px solid rgba(255,107,53,0.5);background:${tc?tc.bgs:'rgba(255,107,53,0.3)'};color:${tc?tc.tx:'#f5e6c8'};left:${touch.clientX-20}px;top:${touch.clientY-20}px`;
+    ghostEl.textContent = t.text;
+    document.body.appendChild(ghostEl);
+    const el = document.getElementById('t-' + tid);
+    if (el) el.classList.add('dragging');
+    if (navigator.vibrate) navigator.vibrate(30);
+  }, 400);
+}
+// Find the closest drop-zone (.dz) sibling around a .ti element,
+// based on which half of the item the finger is on.
+function dzNear(ti, touchY) {
+  const rect = ti.getBoundingClientRect();
+  const isTopHalf = (touchY - rect.top) < rect.height / 2;
+  let walk = isTopHalf ? ti.previousElementSibling : ti.nextElementSibling;
+  while (walk && !walk.classList.contains('dz')) walk = isTopHalf ? walk.previousElementSibling : walk.nextElementSibling;
+  return walk || null;
+}
+// For a highlighted dz, figure out which todo it should drop *before*.
+// Convention from the renderer: each dz precedes the .ti it drops before;
+// the trailing dz (with no .ti after it) means "append to end".
+function dzTargetBefore(dz) {
+  let next = dz.nextElementSibling;
+  while (next && !next.classList.contains('ti')) next = next.nextElementSibling;
+  return next ? parseInt(next.id.replace('t-', '')) : null;
+}
+
+function onTM(e) {
+  if (!touchDragActive) {
+    const t = e.touches[0];
+    if (Math.abs(t.clientX - touchStartX) > 10 || Math.abs(t.clientY - touchStartY) > 10) clearTimeout(longPressTimer);
+    return;
+  }
+  e.preventDefault();
+  const touch = e.touches[0];
+  if (ghostEl) { ghostEl.style.left = (touch.clientX - 20) + 'px'; ghostEl.style.top = (touch.clientY - 20) + 'px'; }
+
+  // Reset all highlights
+  document.querySelectorAll('.drop-over,.dz.active').forEach(el => el.classList.remove('drop-over','active'));
+
+  // Hide ghost so elementFromPoint can see what's under the finger
+  let prevPE = '';
+  if (ghostEl) { prevPE = ghostEl.style.pointerEvents; ghostEl.style.display = 'none'; }
+  const el = document.elementFromPoint(touch.clientX, touch.clientY);
+  if (ghostEl) { ghostEl.style.display = ''; ghostEl.style.pointerEvents = prevPE || 'none'; }
+
+  if (!el || !dragData) return;
+  const card = el.closest('.card');
+  if (!card) return;
+
+  // If we're hovering over a specific todo, snap to nearest drop zone
+  // (top-half = before this item, bottom-half = after this item).
+  const ti = el.closest('.ti');
+  if (ti) {
+    const tiId = parseInt(ti.id.replace('t-', ''));
+    if (tiId === dragData.todoId) return; // hovering over the dragged item itself
+    const dz = dzNear(ti, touch.clientY);
+    if (dz) { dz.classList.add('active'); return; }
+  }
+
+  // Hovering on the card but not on an item → drop at end of that list,
+  // or just highlight the card if it's a different list.
+  const tgtLid = parseInt(card.dataset.lid);
+  const dzs = card.querySelectorAll('.dz');
+  if (dzs.length) {
+    dzs[dzs.length - 1].classList.add('active');
+  } else if (tgtLid !== dragData.listId) {
+    card.classList.add('drop-over');
+  }
+}
+
+function onTE(e) {
+  clearTimeout(longPressTimer);
+  if (!touchDragActive) { touchDragActive = false; return; }
+  if (ghostEl) { ghostEl.remove(); ghostEl = null; }
+
+  // Snapshot current drop targets BEFORE clearing classes
+  const activeDz  = document.querySelector('.dz.active');
+  const dropCard  = document.querySelector('.drop-over');
+
+  document.querySelectorAll('.dragging,.drop-over,.dz.active').forEach(el => el.classList.remove('dragging','drop-over','active'));
+
+  if (dragData) {
+    if (activeDz) {
+      const card = activeDz.closest('.card');
+      if (card) {
+        const tgtLid    = parseInt(card.dataset.lid);
+        const beforeTid = dzTargetBefore(activeDz);
+        moveTo(dragData.listId, tgtLid, dragData.todoId, beforeTid);
+      } else {
+        dragData = null;
+      }
+    } else if (dropCard) {
+      const tgtId = parseInt(dropCard.dataset.lid);
+      if (tgtId !== dragData.listId) moveTo(dragData.listId, tgtId, dragData.todoId);
+      else dragData = null;
+    } else {
+      dragData = null;
+    }
+  }
+  touchDragActive = false;
+}
+document.addEventListener('touchmove', onTM, {passive:false});
+document.addEventListener('touchend', onTE);
+
+// ═══ RENDER ═══
+// FIX: was using `.bind(null,...)` + regex string-replace. Now passes name + listId directly.
+function dots(active, fnName, listId, sm) {
+  const small = sm ? 'sm' : '';
+  const off   = active === null ? 'on' : '';
+  return `<div class="crow">
+    <div class="cd cdn ${small} ${off}" onclick="${fnName}(${listId}, null)"></div>
+    ${CL.map(c => `<div class="cd ${small} ${active === c.id ? 'on' : ''}" style="background:${c.hex}" onclick="${fnName}(${listId}, '${c.id}')"></div>`).join('')}
+  </div>`;
+}
+
+function render() {
+  const gr = document.getElementById('gr');
+  if (!gr) return;
+  const cnt = st.lists.length;
+  gr.setAttribute('data-count', cnt);
+  document.getElementById('ab').disabled = cnt >= MX;
+  document.getElementById('sh').setAttribute('data-m', cnt > 1 ? 'true' : 'false');
+  document.getElementById('sd').innerHTML = cnt > 1 ? st.lists.map((_,i) => `<div class="sdot ${i===aS?'on':''}"></div>`).join('') : '';
+  gr.innerHTML = st.lists.map((L, li) => {
+    const ac  = L.todos.filter(t => !t.done).length;
+    const dn  = L.todos.filter(t =>  t.done).length;
+    const tot = L.todos.length;
+    const lc  = gc(L.color);
+    const cBg  = lc ? `background:${lc.bg};border-color:${lc.hex}33;color:${lc.tx}` : '';
+    const cCls = lc ? 'card' : 'card nc';
+    const glow = lc ? `box-shadow:0 0 40px ${lc.hex}15,inset 0 0 60px ${lc.hex}08` : '';
+    const nCol = lc ? `color:${lc.hex}` : '';
+    const aBg  = lc ? `background:${lc.hex};color:#1a1a1a` : `background:rgba(255,255,255,0.2);color:#1a1a1a`;
+    const filtered = L.todos.filter(t => {
+      if (L.filter === 'active') return !t.done;
+      if (L.filter === 'done')   return  t.done;
+      return true;
+    });
+
+    let itemsHTML = '';
+    filtered.forEach((t, i) => {
+      itemsHTML += `<div class="dz" ondragover="onDZO(event)" ondragleave="onDZL(event)" ondrop="onDZD(event,${L.id},${t.id})"></div>`;
+      const tc  = gc(t.color);
+      const tBg = tc ? `background:${tc.bgs};color:${tc.tx}` : '';
+      const tCls = tc ? 'ti' : 'ti nc';
+      const bl = tc && !t.done
+        ? `border-left:3px solid ${tc.hex}`
+        : (lc && !t.done ? `border-left:3px solid ${lc.hex}55` : 'border-left:3px solid rgba(255,255,255,0.05)');
+      const tm = timers[t.id];
+      const remaining = timerRemaining(tm);
+      const isRunning = timerActive(tm);
+      const isDone    = !!tm?.sprintDone;
+      const todoIdx   = L.todos.findIndex(x => x.id === t.id);
+      const isFirst   = todoIdx === 0;
+      const isLast    = todoIdx === L.todos.length - 1;
+
+      let sprintBtn = '';
+      if (isRunning)    sprintBtn = `<button class="sprint-btn running" onclick="togSprint(${L.id},${t.id})">${SV.timer}<span class="countdown">${fmt(remaining)}</span></button>`;
+      else if (isDone)  sprintBtn = `<button class="sprint-btn done-btn" onclick="resetSprint(${L.id},${t.id})">${SV.timer}<span class="countdown">DONE!</span></button>`;
+      else              sprintBtn = `<button class="sprint-btn" onclick="togSprint(${L.id},${t.id})">${SV.timer}</button>`;
+
+      let sprintPanel = '';
+      if (isRunning) {
+        const pct = tm.total ? ((1 - remaining / tm.total) * 100) : 0;
+        sprintPanel = `<div class="sprint-panel open"><div class="sprint-running-display"><span class="sprint-running-time" id="srd-${t.id}">${fmt(remaining)}</span><div class="sprint-progress"><div class="sprint-progress-bar" id="srb-${t.id}" style="width:${pct}%"></div></div><button class="sprint-stop" onclick="stopSprint(${L.id},${t.id})">STOP</button></div></div>`;
+      } else if (!isDone) {
+        sprintPanel = `<div class="sprint-panel" id="sp-${t.id}"><div class="sprint-inner"><div class="sprint-time"><div><input class="sprint-inp" id="sh-${t.id}" type="number" min="0" max="23" value="0" placeholder="0"><div class="sprint-label">TIM</div></div><span class="sprint-sep">:</span><div><input class="sprint-inp" id="sm-${t.id}" type="number" min="0" max="59" value="25" placeholder="25"><div class="sprint-label">MIN</div></div><span class="sprint-sep">:</span><div><input class="sprint-inp" id="ss-${t.id}" type="number" min="0" max="59" value="0" placeholder="0"><div class="sprint-label">SEK</div></div></div><button class="sprint-go" onclick="startSprint(${L.id},${t.id})">START</button></div></div>`;
+      }
+
+      itemsHTML += `<div class="${tCls} ${t.done?'done':''} ${isDone?'sprint-done':''}" id="t-${t.id}" style="animation-delay:${i*0.015}s;${tBg};${bl}" draggable="true" ondragstart="onDS(event,${L.id},${t.id})" ondragend="onDE()" ontouchstart="onTS(event,${L.id},${t.id})">
+        <div class="grip"><span></span><span></span><span></span></div>
+        <button class="cb" onclick="togT(${L.id},${t.id})">${t.done?SV.chk:''}</button>
+        <span class="tt" ondblclick="startEdit(${L.id},${t.id})">${esc(t.text)}</span>
+        <div class="ti-actions">
+          <div class="reorder">
+            <button class="rbtn" onclick="moveUp(${L.id},${t.id})" ${isFirst?'disabled':''}>${SV.up}</button>
+            <button class="rbtn" onclick="moveDn(${L.id},${t.id})" ${isLast?'disabled':''}>${SV.dn}</button>
+          </div>
+          ${sprintBtn}
+          <button class="bedit" onclick="startEdit(${L.id},${t.id})">${SV.edit}</button>
+          <button class="bx" onclick="delT(${L.id},${t.id})">${SV.x}</button>
+        </div>
+      </div>${sprintPanel}`;
+    });
+    if (filtered.length > 0) {
+      itemsHTML += `<div class="dz" ondragover="onDZO(event)" ondragleave="onDZL(event)" ondrop="onDZD(event,${L.id},null)"></div>`;
+    }
+
+    const empty = tot === 0
+      ? `<div class="empty drop-target" ondragover="event.preventDefault();this.classList.add('active')" ondragleave="this.classList.remove('active')" ondrop="onCDP(event,${L.id})">
+          <div class="empty-icon">${IC[li%3]}</div>
+          <div class="empty-text">NOTHING TO DO</div>
+          <div class="empty-sub">${ES[li%3]}</div>
+        </div>`
+      : (filtered.length === 0
+          ? `<div class="empty"><div class="empty-text" style="font-size:10px">${L.filter==='active' ? 'ALT ER DONE 🤙' : 'INTET DONE ENDNU'}</div></div>`
+          : '');
+
+    const fils = tot > 0
+      ? `<div class="frow">
+          <button class="bf ${L.filter==='all'?'on':''}"    onclick="setFil(${L.id},'all')">ALT ${tot}</button>
+          <button class="bf ${L.filter==='active'?'on':''}" onclick="setFil(${L.id},'active')">AKTIV ${ac}</button>
+          <button class="bf ${L.filter==='done'?'on':''}"   onclick="setFil(${L.id},'done')">DONE ${dn}</button>
+          ${dn > 0 ? `<button class="bclr" onclick="clrD(${L.id})">RYD</button>` : ''}
+        </div>`
+      : '';
+
+    const colPan = `<div class="csec">
+      <div class="ctrow"><button class="ctbtn" onclick="togCol(${L.id})">${SV.pal} FARVER</button></div>
+      <div class="cpan ${L.colOpen?'open':''}">
+        <div class="clab">LISTE</div>${dots(L.color,     'setLC', L.id, false)}
+        <div class="clab">OPGAVER</div>${dots(L.todoColor,'setTC', L.id, true)}
+      </div>
+    </div>`;
+
+    return `<div class="${cCls}" data-lid="${L.id}" style="animation-delay:${li*0.07}s;${cBg};${glow}" ondragover="onCDO(event,${L.id})" ondragleave="onCDL(event)" ondrop="onCDP(event,${L.id})">
+      <div class="lh">
+        <input class="ln" value="${esc(L.name)}" placeholder="NAVNGIV..." style="${nCol}" onchange="renList(${L.id},this.value)" onkeydown="if(event.key==='Enter')this.blur()">
+        <span class="lc">${ac}/${tot}</span>
+        <button class="bprint" onclick="printList(${L.id})" title="Print">${SV.print}</button>
+        ${cnt > 1 ? `<button class="bi" onclick="delList(${L.id})">${SV.tr}</button>` : ''}
+      </div>
+      ${colPan}
+      <div class="irow">
+        <input class="tinp" id="inp-${L.id}" placeholder="ny opgave..." onkeydown="if(event.key==='Enter')addT(${L.id})">
+        <button class="badd" style="${aBg}" onclick="addT(${L.id})">${SV.plus}</button>
+      </div>
+      ${fils}${itemsHTML}${empty}
+    </div>`;
+  }).join('');
+  setupScroll();
+}
+
+function setupScroll() {
+  const g = document.getElementById('gr');
+  if (!g || st.lists.length <= 1) return;
+  g.onscroll = () => {
+    const cc = g.querySelectorAll('.card');
+    if (!cc.length) return;
+    const idx = Math.round(g.scrollLeft / (cc[0].offsetWidth + 14));
+    if (idx !== aS && idx >= 0 && idx < st.lists.length) {
+      aS = idx;
+      document.querySelectorAll('.sdot').forEach((d, i) => d.classList.toggle('on', i === idx));
+    }
+  };
+}
+
+// ═══ EXPOSE TO WINDOW (inline onclick handlers need globals) ═══
+Object.assign(window, {
+  addList, delList, renList, setFil, setLC, setTC, togCol,
+  addT, togT, delT, clrD, startEdit, moveUp, moveDn,
+  togSprint, startSprint, stopSprint, resetSprint,
+  togBgPicker, setBg, exportData, importData, printList,
+  onDS, onDE, onCDO, onCDL, onCDP, onDZO, onDZL, onDZD, onTS,
+  doLogout,
+});
+
+// Render an empty shell while we wait for Firestore
+applyBg();
+render();
+renderBgPicker();
+</script>
+</body>
+</html>
