@@ -301,6 +301,10 @@ function newId() { return Date.now() * 1000 + (idCounter++ % 1000); }
 let app = null, auth = null, db = null;
 let currentUser = null, unsub = null;
 let saveTimer = null, applyingRemote = false, lastSaveAt = 0;
+// Block writes until we've confirmed at least one snapshot from the SERVER
+// (not just the local cache). Prevents wiping cloud data when iOS / PWA has
+// purged the local Firestore cache.
+let serverSynced = false;
 
 function isConfigured() {
   return firebaseConfig.apiKey && firebaseConfig.apiKey !== "DIN_API_KEY_HER";
@@ -379,8 +383,11 @@ async function doLogout() {
 // ═══ FIRESTORE SYNC ═══
 function startListening() {
   setSyncStatus('syncing');
+  serverSynced = false;
   const ref = doc(db, 'gsd', currentUser.uid);
   unsub = onSnapshot(ref, (snap) => {
+    // Mark server-confirmed as soon as we receive any non-cache snapshot
+    if (!snap.metadata.fromCache) serverSynced = true;
     if (snap.exists()) {
       // Skip if this snapshot is from our own recent write
       const data = snap.data();
@@ -431,13 +438,24 @@ function startListening() {
       render();
       renderBgPicker();
       setSyncStatus('synced');
-    } else {
-      // First time on this account → initialize
+    } else if (!snap.metadata.fromCache) {
+      // CONFIRMED from server: this account has no doc yet → initialize
       st = {lists:[mkL()], bgTheme:'default'};
       applyBg();
       render();
       renderBgPicker();
       save();
+    } else {
+      // From cache and doesn't exist (e.g. iOS PWA cleared local cache).
+      // Do NOT auto-save — that would clobber real server data with empty state.
+      // Show empty UI as a placeholder; the next server snapshot will populate it.
+      setSyncStatus('syncing');
+      if (!st.lists || !st.lists.length) {
+        st = {lists:[mkL()], bgTheme:'default'};
+        applyBg();
+        render();
+        renderBgPicker();
+      }
     }
   }, (err) => {
     console.error('snapshot error', err);
@@ -471,6 +489,26 @@ function save() {
   setSyncStatus('saving');
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
+    // Hold until the first server snapshot has confirmed `st` is in sync.
+    // If we save before that, we risk overwriting real cloud data with the
+    // empty initial state (the bug iOS PWA users were hitting).
+    if (!serverSynced) {
+      setSyncStatus('syncing');
+      // Re-arm the save once we are synced; check every 200ms up to 10s.
+      let tries = 0;
+      const waitId = setInterval(() => {
+        tries++;
+        if (serverSynced) {
+          clearInterval(waitId);
+          save();
+        } else if (tries > 50) {
+          clearInterval(waitId);
+          setSyncStatus('error');
+          toast('OFFLINE — GEMMER IKKE');
+        }
+      }, 200);
+      return;
+    }
     try {
       lastSaveAt = Date.now();
       await setDoc(doc(db, 'gsd', currentUser.uid), {
